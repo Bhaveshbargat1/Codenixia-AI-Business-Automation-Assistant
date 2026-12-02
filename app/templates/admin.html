@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | {{ app_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Codenixia Admin</span>
+        <h1 class="text-lg font-bold">Leads & Automation Activity Dashboard</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/client" class="text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-lg transition">
+          Client Portal
+        </a>
+        <button onclick="logoutAdmin()" class="text-sm font-medium bg-rose-600 hover:bg-rose-700 px-3.5 py-2 rounded-lg transition">
+          Logout / Switch Role
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Auth Gate -->
+    <div id="auth-card" class="max-w-md mx-auto mt-12 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-slate-800">Admin Authentication</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Enter your admin passcode (default: <code>codenixia-admin</code>).</p>
+      <form id="auth-form" class="space-y-3">
+        <input id="passcode-input" type="password" required placeholder="Admin passcode"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2.5 rounded-xl">
+          Unlock Dashboard
+        </button>
+      </form>
+      <p id="auth-error" class="hidden text-xs text-rose-600 mt-3"></p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard" class="hidden space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Total Leads</p>
+          <p id="kpi-leads" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Hot AI-Qualified Leads</p>
+          <p id="kpi-hot" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Chat Interactions</p>
+          <p id="kpi-chats" class="text-2xl font-bold text-sky-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Automation Events</p>
+          <p id="kpi-auto" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Leads Table -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-semibold text-slate-800">Captured Leads</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="loadOverview()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+              Refresh
+            </button>
+            <button onclick="exportCsv()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg font-medium">
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-4 py-3">Lead</th>
+                <th class="px-4 py-3">Interest</th>
+                <th class="px-4 py-3">AI Score</th>
+                <th class="px-4 py-3">AI Summary</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Created</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Admin AI Business Form Analyst -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="font-semibold text-slate-800">AI Business Form &amp; Lead Analyst (Admin Only)</h2>
+            <p class="text-xs text-slate-500">Ask questions about submitted forms, lead scores, top offerings, and automation activity.</p>
+          </div>
+          <button type="button" onclick="askAdminAnalyst('Analyze the submitted business forms and lead report')"
+            class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-full font-medium transition">
+            Analyze Business Form Report
+          </button>
+        </div>
+        <div id="admin-chat-output" class="hidden mb-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed"></div>
+        <form id="admin-chat-form" class="flex gap-2">
+          <input id="admin-chat-input" type="text" required placeholder="Ask AI to analyze leads, hot prospects, or form trends..."
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="admin-chat-submit" type="submit"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-xl transition disabled:opacity-50">
+            Analyze
+          </button>
+        </form>
+      </section>
+
+      <!-- Automation Logs & Recent Chats -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="font-semibold text-slate-800">Automation Workflow Logs</h2>
+          </div>
+          <div id="automation-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="font-semibold text-slate-800">Recent Chatbot Activity</h2>
+          </div>
+          <div id="chats-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let passcode = sessionStorage.getItem("codenixia_admin_passcode") || "";
+
+    const authCard = document.getElementById("auth-card");
+    const dashboard = document.getElementById("dashboard");
+    const authError = document.getElementById("auth-error");
+
+    async function loadOverview() {
+      const res = await fetch("/api/admin/overview", {
+        headers: { "X-Admin-Passcode": passcode },
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem("codenixia_admin_passcode");
+        dashboard.classList.add("hidden");
+        authCard.classList.remove("hidden");
+        throw new Error("Invalid passcode.");
+      }
+      const data = await res.json();
+      authCard.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+
+      document.getElementById("kpi-leads").textContent = data.metrics.total_leads;
+      document.getElementById("kpi-hot").textContent = data.metrics.hot_leads;
+      document.getElementById("kpi-chats").textContent = data.metrics.total_chats;
+      document.getElementById("kpi-auto").textContent = data.metrics.automation_runs;
+
+      renderLeads(data.leads);
+      renderAutomationLogs(data.automation_logs);
+      renderChats(data.recent_chats);
+    }
+
+    function scoreBadgeClass(score) {
+      if (score === "Hot") return "bg-rose-100 text-rose-700";
+      if (score === "Warm") return "bg-amber-100 text-amber-700";
+      return "bg-slate-100 text-slate-700";
+    }
+
+    function renderLeads(leads) {
+      const tbody = document.getElementById("leads-tbody");
+      if (!leads.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No leads captured yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = leads.map((lead) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3">
+            <div class="font-medium text-slate-900">${escapeHtml(lead.name)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(lead.email)} ${lead.phone ? "· " + escapeHtml(lead.phone) : ""}</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-700">${escapeHtml(lead.interest)}</td>
+          <td class="px-4 py-3">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${scoreBadgeClass(lead.ai_score)}">${escapeHtml(lead.ai_score)}</span>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-600 max-w-xs">${escapeHtml(lead.ai_summary || "Processing...")}</td>
+          <td class="px-4 py-3">
+            <select onchange="updateStatus(${lead.id}, this.value)" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white">
+              ${["New", "Contacted", "Qualified", "Closed"].map((st) =>
+                `<option value="${st}" ${lead.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">${escapeHtml(lead.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAutomationLogs(logs) {
+      const container = document.getElementById("automation-list");
+      if (!logs.length) {
+        container.innerHTML = `<p class="p-4 text-xs text-slate-400">No automation runs recorded yet.</p>`;
+        return;
+      }
+      container.innerHTML = logs.map((log) => `
+        <div class="p-3.5 text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-slate-800">${escapeHtml(log.workflow_name)} · ${escapeHtml(log.trigger_event)}</span>
+            <span class="px-2 py-0.5 rounded-full font-medium ${
+              log.status === "success" ? "bg-emerald-100 text-emerald-700" :
+              log.status === "simulated" ? "bg-sky-100 text-sky-700" : "bg-rose-100 text-rose-700"
+            }">${escapeHtml(log.status)}</span>
+          </div>
+          <p class="text-slate-600">${escapeHtml(log.details)}</p>
+          <p class="text-slate-400 mt-1">${escapeHtml(log.created_at)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderChats(chats) {
+      const container = document.getElementById("chats-list");
+      if (!chats.length) {
+        container.innerHTML = `<p class="p-4 text-xs text-slate-400">No chat interactions yet.</p>`;
+        return;
+      }
+      container.innerHTML = chats.map((chat) => `
+        <div class="p-3.5 text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold ${chat.role === "user" ? "text-sky-700" : "text-slate-700"}">${escapeHtml(chat.role.toUpperCase())}</span>
+            <span class="text-slate-400">${escapeHtml(chat.created_at)}</span>
+          </div>
+          <p class="text-slate-700 line-clamp-3">${escapeHtml(chat.content)}</p>
+        </div>
+      `).join("");
+    }
+
+    async function updateStatus(leadId, status) {
+      await fetch(`/api/admin/leads/${leadId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Passcode": passcode,
+        },
+        body: JSON.stringify({ status }),
+      });
+      loadOverview();
+    }
+
+    async function exportCsv() {
+      const res = await fetch("/api/admin/leads/export", {
+        headers: { "X-Admin-Passcode": passcode },
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "codenixia_leads.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+      passcode = document.getElementById("passcode-input").value;
+      try {
+        await loadOverview();
+        sessionStorage.setItem("codenixia_admin_passcode", passcode);
+      } catch (err) {
+        authError.textContent = err.message;
+        authError.classList.remove("hidden");
+      }
+    });
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("codenixia_admin_passcode");
+      window.location.href = "/";
+    }
+
+    const adminChatOutput = document.getElementById("admin-chat-output");
+    const adminChatInput = document.getElementById("admin-chat-input");
+    const adminChatSubmit = document.getElementById("admin-chat-submit");
+
+    async function askAdminAnalyst(promptText) {
+      adminChatInput.value = promptText;
+      document.getElementById("admin-chat-form").dispatchEvent(new Event("submit"));
+    }
+
+    document.getElementById("admin-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = adminChatInput.value.trim();
+      if (!message) return;
+
+      adminChatSubmit.disabled = true;
+      adminChatOutput.classList.remove("hidden");
+      adminChatOutput.textContent = "Analyzing business forms...";
+
+      try {
+        const res = await fetch("/api/admin/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Passcode": passcode,
+          },
+          body: JSON.stringify({ session_id: "admin-analyst", message }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Analysis failed");
+        adminChatOutput.textContent = data.reply;
+      } catch (err) {
+        adminChatOutput.textContent = err.message || "Error running analysis.";
+      } finally {
+        adminChatSubmit.disabled = false;
+      }
+    });
+
+    if (passcode) {
+      loadOverview().catch(() => {});
+    }
+  </script>
+</body>
+</html>

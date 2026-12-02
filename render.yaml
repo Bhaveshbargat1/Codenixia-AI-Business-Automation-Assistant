@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: codenixia-ai-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_PASSCODE
+        value: codenixia-admin
+      - key: DATABASE_PATH
+        value: data/assistant.db

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome | {{ app_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Codenixia</span>
+        <h1 class="text-xl font-bold leading-tight">AI-Powered Business Automation Assistant</h1>
+      </div>
+      <span class="text-xs text-slate-400 hidden sm:inline">Select your portal to continue</span>
+    </div>
+  </header>
+
+  <!-- Role Selection -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-12 flex-1 flex flex-col justify-center">
+    <div class="text-center mb-10">
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Choose Your Access Portal</h2>
+      <p class="text-sm text-slate-500 mt-2">
+        Continue as a <span class="font-medium text-slate-700">Client</span> to chat with our AI Assistant and submit an inquiry form, or sign in as <span class="font-medium text-slate-700">Admin</span> to view the dashboard.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Client Portal Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-7 flex flex-col justify-between hover:border-sky-300 transition">
+        <div>
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-lg mb-4 border border-sky-100">
+            C
+          </div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-600">Client Portal</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">AI Assistant &amp; Inquiry Form</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Ask questions about Codenixia's AI/LLM internships, courses, and business automation services, or submit your details through our lead capture form.
+          </p>
+        </div>
+
+        <div class="mt-8">
+          <a href="/client"
+            class="block w-full text-center bg-sky-600 hover:bg-sky-700 text-white font-medium text-sm py-3 rounded-xl transition">
+            Enter as Client →
+          </a>
+        </div>
+      </div>
+
+      <!-- Admin Portal Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-7 flex flex-col justify-between hover:border-slate-300 transition">
+        <div>
+          <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg mb-4">
+            A
+          </div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Admin Portal</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">Dashboard &amp; Automation Logs</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Enter your admin passcode to view submitted leads, AI qualification scores, automation workflow runs, and export CSV reports.
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="mt-6 space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Admin Password</label>
+            <input
+              id="admin-passcode"
+              type="password"
+              required
+              placeholder="Enter admin password (default: codenixia-admin)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+          <p id="admin-error" class="hidden text-xs text-rose-600"></p>
+          <button
+            id="admin-submit"
+            type="submit"
+            class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-3 rounded-xl transition disabled:opacity-50"
+          >
+            Login to Admin Dashboard →
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const adminForm = document.getElementById("admin-login-form");
+    const adminPasscode = document.getElementById("admin-passcode");
+    const adminError = document.getElementById("admin-error");
+    const adminSubmit = document.getElementById("admin-submit");
+
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminError.classList.add("hidden");
+      adminSubmit.disabled = true;
+
+      const passcode = adminPasscode.value;
+      try {
+        const res = await fetch("/api/admin/overview", {
+          headers: { "X-Admin-Passcode": passcode },
+        });
+        if (res.status === 401) {
+          throw new Error("Incorrect admin password. Please try again.");
+        }
+        if (!res.ok) {
+          throw new Error("Unable to verify login. Please try again.");
+        }
+        sessionStorage.setItem("codenixia_admin_passcode", passcode);
+        window.location.href = "/admin";
+      } catch (err) {
+        adminError.textContent = err.message;
+        adminError.classList.remove("hidden");
+      } finally {
+        adminSubmit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

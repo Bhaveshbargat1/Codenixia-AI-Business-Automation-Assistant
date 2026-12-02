@@ -1,0 +1,85 @@
+{
+  "organization": {
+    "name": "Codenixia",
+    "location": "Pune, India",
+    "website": "https://www.codenixia.com",
+    "tagline": "AI, LLM Engineering, and Business Automation Solutions",
+    "summary": "Codenixia is a technology and AI education company based in Pune that builds practical AI/LLM automation systems for businesses and trains aspiring engineers through hands-on internship and project-based programs."
+  },
+  "offerings": [
+    {
+      "id": "ai-llm-internship",
+      "category": "Internship Program",
+      "title": "AI / LLM / Automation Internship Program",
+      "duration": "8–12 Weeks (Project-Based)",
+      "mode": "Hybrid / Remote (Pune & Online)",
+      "audience": "Students, fresh graduates, and early-career developers",
+      "highlights": [
+        "Build production-grade AI chatbots using Gemini and OpenAI APIs",
+        "Design end-to-end automation workflows (lead capture, notifications, CRM logging)",
+        "Deploy full-stack Python FastAPI applications to cloud platforms",
+        "Code reviews, system design mentoring, and demo presentation coaching"
+      ],
+      "keywords": ["internship", "program", "codenixia", "round", "assessment", "student", "training", "duration"]
+    },
+    {
+      "id": "rag-bootcamp",
+      "category": "Course",
+      "title": "Applied Generative AI & RAG Systems Bootcamp",
+      "duration": "6 Weeks",
+      "mode": "Live Online Cohort",
+      "audience": "Python developers looking to specialize in LLM applications",
+      "highlights": [
+        "Prompt engineering, structured outputs, and function calling",
+        "Knowledge retrieval (RAG), embeddings, and vector databases",
+        "Evaluation, guardrails, and cost optimization for LLM apps"
+      ],
+      "keywords": ["course", "rag", "generative ai", "bootcamp", "vector", "embeddings", "llm", "syllabus", "learn"]
+    },
+    {
+      "id": "business-automation",
+      "category": "Business Service",
+      "title": "Custom Business Automation & AI Assistant Setup",
+      "duration": "2–4 Weeks Implementation",
+      "mode": "Dedicated Consulting",
+      "audience": "Startups, ed-tech teams, and SMBs",
+      "highlights": [
+        "24/7 AI customer & course inquiry assistant",
+        "Automated lead qualification, scoring, and instant email/Slack/Discord alerts",
+        "Admin analytics dashboard with CSV export and CRM integration"
+      ],
+      "keywords": ["business", "service", "automation", "chatbot", "consulting", "company", "pricing", "custom", "lead"]
+    },
+    {
+      "id": "python-fastapi-track",
+      "category": "Course",
+      "title": "Python, FastAPI & Cloud Deployment Track",
+      "duration": "4 Weeks",
+      "mode": "Self-Paced + Mentor Office Hours",
+      "audience": "Beginners to intermediate backend developers",
+      "highlights": [
+        "REST API design with FastAPI and Pydantic",
+        "SQLite / PostgreSQL data modeling",
+        "Docker containerization and Render / Railway deployment"
+      ],
+      "keywords": ["python", "fastapi", "backend", "docker", "deploy", "render", "course", "track"]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I enroll in a Codenixia course or apply for the internship?",
+      "answer": "You can submit your details using the Lead Capture Form on this page (select your area of interest), and our team will review your profile and reach out with next steps.",
+      "keywords": ["enroll", "apply", "join", "register", "signup", "contact", "callback", "fee", "price", "cost"]
+    },
+    {
+      "question": "What prerequisites are needed for the AI / LLM programs?",
+      "answer": "Basic familiarity with Python and Git is recommended. For business automation consulting, no technical background is required—our team handles end-to-end implementation.",
+      "keywords": ["prerequisite", "requirement", "beginner", "experience", "python", "skills"]
+    },
+    {
+      "question": "Does Codenixia provide placement or project mentorship?",
+      "answer": "Yes. Every participant builds real-world deployable projects, receives architecture feedback, and prepares a live demo walkthrough.",
+      "keywords": ["placement", "mentor", "mentorship", "certificate", "project", "support"]
+    }
+  ]
+}
