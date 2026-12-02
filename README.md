@@ -112,8 +112,4 @@ uv run pytest -v
 
 ## Deploying to Render (Live Hosted Link)
 
-1. Push this repository to **GitHub**.
-2. In the [Render Dashboard](https://dashboard.render.com/), click **New + → Blueprint** (or **Web Service**) and connect your GitHub repo.
-3. Render will automatically detect `render.yaml` (`pip install -r requirements.txt` and `uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-4. Add your `GEMINI_API_KEY` (and optional `WEBHOOK_URL` / SMTP vars) in Render's **Environment** tab.
-5. Verify the live URL using `/health`, `/`, and `/admin`.
+https://codenixia-ai-business-automation.onrender.com/
